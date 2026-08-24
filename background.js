@@ -36,7 +36,22 @@ async function captureFullPage(tabId, format, title) {
       truncated = true;
     }
 
-    // 2. Captura a página toda numa imagem só.
+    // 2. Força o "viewport do dispositivo" a ter a altura da página inteira.
+    //    Sem isso, o captureBeyondViewport sozinho NÃO renderiza além do
+    //    viewport em páginas com elementos position:fixed (o resultado fica
+    //    branco ou com o mesmo trecho repetido). Ao esticar o viewport, o
+    //    Chrome diagrama e pinta a página toda antes da captura.
+    await chrome.debugger.sendCommand(target, "Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+
+    // Dá um respiro para o reflow/repaint (e para conteúdo lazy entrar em cena).
+    await sleep(300);
+
+    // 3. Captura a página toda numa imagem só.
     const params = {
       format, // "png" | "jpeg"
       captureBeyondViewport: true,
@@ -46,7 +61,17 @@ async function captureFullPage(tabId, format, title) {
       params.quality = 92;
     }
 
-    const result = await chrome.debugger.sendCommand(target, "Page.captureScreenshot", params);
+    let result;
+    try {
+      result = await chrome.debugger.sendCommand(target, "Page.captureScreenshot", params);
+    } finally {
+      // Desfaz o override sempre, senão a página fica com o layout esticado.
+      try {
+        await chrome.debugger.sendCommand(target, "Emulation.clearDeviceMetricsOverride");
+      } catch (_) {
+        /* ignora */
+      }
+    }
 
     // 3. Monta o data URL e dispara o download.
     const mime = format === "jpeg" ? "image/jpeg" : "image/png";
@@ -76,6 +101,10 @@ async function captureFullPage(tabId, format, title) {
       }
     }
   }
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function buildFilename(title, ext) {

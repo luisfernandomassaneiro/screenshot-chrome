@@ -34,9 +34,10 @@ O service worker (`background.js`):
 
 1. Anexa o `chrome.debugger` à aba ativa.
 2. Mede o documento inteiro com `Page.getLayoutMetrics`.
-3. Captura tudo com `Page.captureScreenshot({ captureBeyondViewport: true })`.
-4. Dispara o download via `chrome.downloads`.
-5. Desanexa o debugger no `finally` (mesmo se der erro).
+3. Estica o viewport para a altura total com `Emulation.setDeviceMetricsOverride` — passo essencial: sem ele, páginas com elementos `position:fixed` saem brancas ou com o mesmo trecho repetido.
+4. Captura tudo com `Page.captureScreenshot({ captureBeyondViewport: true })` e restaura o viewport.
+5. Dispara o download via `chrome.downloads`.
+6. Desanexa o debugger no `finally` (mesmo se der erro).
 
 ## ⚠️ Limitações
 
