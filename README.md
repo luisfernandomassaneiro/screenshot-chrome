@@ -2,12 +2,14 @@
 
 Extensão do Chrome (Manifest V3) que captura a **página inteira** — rolando até o fim — e entrega uma imagem **PNG** ou **JPG** para download com um clique.
 
-Diferente de um print comum, ela não captura só a parte visível: usa o Chrome DevTools Protocol (`captureBeyondViewport`) para renderizar toda a altura do documento numa imagem só, sem emendas e sem cabeçalhos fixos repetidos.
+Diferente de um print comum, ela não captura só a parte visível: **rola a página de verdade em passos**, tira um print de cada trecho e **costura tudo** numa imagem só. Por isso funciona em qualquer página — sites normais, páginas com cabeçalho fixo e até apps SPA (Angular/React) onde quem rola é um container interno, não o documento.
 
 ## ✨ Recursos
 
 - Captura da página completa em uma única imagem
+- Funciona em **sites normais, páginas com cabeçalho fixo e apps SPA com scroll interno**
 - Escolha entre **PNG** (sem perda) e **JPG** (arquivo menor)
+- Sem faixa amarela de depuração (não usa a API `debugger`)
 - Nome de arquivo automático: `print-titulo-da-pagina-AAAA-MM-DD_HHMMSS.png`
 - Download automático (sem diálogo de "salvar como")
 - Mensagens de erro claras quando a página não pode ser capturada
@@ -25,25 +27,28 @@ Diferente de um print comum, ela não captura só a parte visível: usa o Chrome
 1. Abra a página que quer capturar.
 2. Clique no ícone da extensão.
 3. Escolha **PNG** ou **JPG** e clique em **Capturar página inteira**.
-4. Uma faixa amarela de "depuração" aparece por 1–2 segundos (é normal) e some ao final.
+4. A página rola sozinha por alguns segundos (é o processo de captura). Não mexa nela.
 5. A imagem é baixada automaticamente.
 
 ## ⚙️ Como funciona
 
-O service worker (`background.js`):
+O service worker (`background.js`) usa **scroll-and-stitch**:
 
-1. Anexa o `chrome.debugger` à aba ativa.
-2. Mede o documento inteiro com `Page.getLayoutMetrics`.
-3. Estica o viewport para a altura total com `Emulation.setDeviceMetricsOverride` — passo essencial: sem ele, páginas com elementos `position:fixed` saem brancas ou com o mesmo trecho repetido.
-4. Captura tudo com `Page.captureScreenshot({ captureBeyondViewport: true })` e restaura o viewport.
-5. Dispara o download via `chrome.downloads`.
-6. Desanexa o debugger no `finally` (mesmo se der erro).
+1. `chrome.scripting` detecta qual elemento realmente rola (o documento ou um container interno de SPA) e mede a altura total.
+2. Rola em passos do tamanho da área visível.
+3. `chrome.tabs.captureVisibleTab` tira um print de cada trecho (sem `debugger`, logo sem faixa amarela).
+4. A partir do 2º trecho, esconde barras `position:fixed`/`sticky` para não se repetirem.
+5. `OffscreenCanvas` costura os recortes numa imagem só.
+6. `chrome.downloads` baixa o resultado; no fim, a página é restaurada (barras de volta, rolagem ao topo).
+
+Essa é a mesma estratégia de extensões consagradas (GoFullPage/Fireshot) — a única que funciona de forma confiável em **qualquer** página.
 
 ## ⚠️ Limitações
 
 - **Páginas do navegador** (`chrome://`, Chrome Web Store, etc.) não podem ser capturadas — é uma restrição do próprio Chrome.
-- **Páginas muito longas** (feeds infinitos): o Chrome tem um limite de renderização de ~16.384px de altura. Acima disso a imagem é cortada nesse limite e a extensão avisa.
-- A faixa amarela de depuração é exigida pelo Chrome ao usar a API `debugger` — ela some sozinha ao final da captura.
+- **Páginas muito longas**: o canvas do Chrome tem limite de ~32.000px de altura. Acima disso a imagem é cortada nesse limite e a extensão avisa.
+- **Fundos `position:fixed` de tela cheia** (raro): como cada trecho é capturado separadamente, um fundo fixo em gradiente pode mostrar uma leve emenda entre os trechos. O conteúdo em si sai completo.
+- Enquanto captura, **não role nem troque de aba** — a página está sendo rolada automaticamente.
 
 ## 📂 Estrutura
 
@@ -52,7 +57,7 @@ screenshot-chrome/
 ├── manifest.json      # Configuração da extensão (MV3)
 ├── popup.html         # Interface do popup
 ├── popup.js           # Lógica do popup (validação + mensagens)
-├── background.js      # Service worker (captura via CDP)
+├── background.js      # Service worker (scroll-and-stitch + costura)
 └── icons/             # Ícones 16/48/128
 ```
 

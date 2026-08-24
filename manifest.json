@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Print da Página Inteira",
-  "version": "1.0.0",
-  "description": "Captura a página inteira (rolando até o fim) e baixa como PNG ou JPG.",
-  "permissions": ["debugger", "downloads", "activeTab", "scripting"],
+  "version": "2.0.0",
+  "description": "Captura a página inteira (rolando até o fim) e baixa como PNG ou JPG. Funciona em sites normais e apps com scroll interno (SPA).",
+  "permissions": ["activeTab", "scripting", "downloads"],
   "action": {
     "default_title": "Print da Página Inteira",
     "default_popup": "popup.html",

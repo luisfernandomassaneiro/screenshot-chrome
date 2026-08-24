@@ -10,7 +10,7 @@ btn.addEventListener("click", async () => {
   const format = document.querySelector('input[name="format"]:checked').value;
 
   btn.disabled = true;
-  setStatus("Capturando… a faixa amarela de depuração é normal e some ao final.", "busy");
+  setStatus("Capturando… a página vai rolar sozinha, aguarde alguns segundos.", "busy");
 
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -18,20 +18,24 @@ btn.addEventListener("click", async () => {
     if (!tab || !tab.id) {
       throw new Error("Não achei a aba ativa.");
     }
-    if (/^(chrome|edge|about|chrome-extension|devtools):/i.test(tab.url || "") ||
-        (tab.url || "").startsWith("https://chromewebstore.google.com")) {
+    if (
+      /^(chrome|edge|about|chrome-extension|devtools):/i.test(tab.url || "") ||
+      (tab.url || "").startsWith("https://chromewebstore.google.com")
+    ) {
       throw new Error("Esta página do navegador não pode ser capturada. Abra um site normal e tente de novo.");
     }
 
     const res = await chrome.runtime.sendMessage({
       type: "CAPTURE_FULL_PAGE",
       tabId: tab.id,
+      windowId: tab.windowId,
       format,
-      title: tab.title || "pagina"
+      title: tab.title || "pagina",
     });
 
     if (res && res.ok) {
-      setStatus("Pronto! O download começou. ✅", "ok");
+      const n = res.frames ? ` (${res.frames} trechos costurados)` : "";
+      setStatus(`Pronto! O download começou.${n} ✅`, "ok");
     } else {
       throw new Error((res && res.error) || "Falha desconhecida na captura.");
     }
