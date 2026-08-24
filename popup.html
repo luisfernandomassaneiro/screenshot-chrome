@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 300px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+    }
+    h1 {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    h1 svg { width: 18px; height: 18px; }
+    p.sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; line-height: 1.4; }
+
+    .formats {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .formats label {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px;
+      background: var(--card);
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .formats input { display: none; }
+    .formats label:has(input:checked) {
+      border-color: var(--accent);
+      background: #312e81;
+    }
+
+    button#capture {
+      width: 100%;
+      padding: 11px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    button#capture:hover:not(:disabled) { background: var(--accent-hover); }
+    button#capture:disabled { opacity: .6; cursor: not-allowed; }
+
+    #status {
+      margin-top: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      min-height: 16px;
+    }
+    #status.ok { color: var(--ok); }
+    #status.err { color: var(--err); }
+    #status.busy { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+      <circle cx="12" cy="13" r="3"/>
+    </svg>
+    Print da Página Inteira
+  </h1>
+  <p class="sub">Rola até o fim e baixa a página toda numa imagem só.</p>
+
+  <div class="formats">
+    <label><input type="radio" name="format" value="png" checked /> PNG</label>
+    <label><input type="radio" name="format" value="jpeg" /> JPG</label>
+  </div>
+
+  <button id="capture">Capturar página inteira</button>
+  <div id="status"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
