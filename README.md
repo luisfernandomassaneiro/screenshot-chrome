@@ -14,13 +14,35 @@ Diferente de um print comum, ela não captura só a parte visível: **rola a pá
 - Download automático (sem diálogo de "salvar como")
 - Mensagens de erro claras quando a página não pode ser capturada
 
-## 🚀 Como instalar (modo desenvolvedor)
+## 🚀 Como instalar
 
-1. Baixe/clone este repositório.
-2. Abra o Chrome em `chrome://extensions`.
-3. Ative o **Modo do desenvolvedor** (canto superior direito).
-4. Clique em **Carregar sem compactação** e selecione a pasta `screenshot-chrome`.
-5. Fixe o ícone da câmera na barra de ferramentas (opcional).
+Esta extensão não está na Chrome Web Store — ela é instalada em **modo desenvolvedor**, que é simples e leva menos de 1 minuto.
+
+### Passo 1 — Baixar os arquivos
+
+Escolha **uma** das opções:
+
+**Opção A — Baixar o ZIP (mais fácil, não precisa de programa nenhum)**
+1. No topo desta página do GitHub, clique no botão verde **`Code`**.
+2. Clique em **`Download ZIP`**.
+3. **Extraia** o ZIP em uma pasta que não vá apagar (ex.: `Documentos`). Você terá uma pasta chamada `screenshot-chrome`.
+
+**Opção B — Clonar com Git** (se você usa Git)
+```bash
+git clone https://github.com/luisfernandomassaneiro/screenshot-chrome.git
+```
+
+### Passo 2 — Carregar no Chrome
+
+1. Abra o Chrome e digite na barra de endereço: **`chrome://extensions`** e tecle Enter.
+2. No canto **superior direito**, ative o **Modo do desenvolvedor**.
+3. Clique no botão **`Carregar sem compactação`** (aparece no canto superior esquerdo depois que o modo desenvolvedor é ativado).
+4. Selecione a pasta **`screenshot-chrome`** (a que contém o arquivo `manifest.json`) e confirme.
+5. Pronto! O ícone da câmera 📸 vai aparecer na lista. Clique no ícone de **quebra-cabeça** 🧩 na barra do Chrome e no **alfinete** 📌 ao lado da extensão para fixá-la à vista.
+
+> **Atualizou os arquivos depois?** Volte em `chrome://extensions` e clique no ícone de **recarregar (⟳)** no card da extensão.
+
+> **Funciona no Microsoft Edge também:** o passo é o mesmo, mas o endereço é `edge://extensions`.
 
 ## 🖱️ Como usar
 
